@@ -17,39 +17,38 @@ jobs:
     # Dependabot PRs get a read-only GITHUB_TOKEN and no custom secrets on the
     # pull_request event, so OPENAI_API_KEY would be empty here. allowed_users
     # already excludes dependabot[bot] before any OpenAI call is made, but
-    # this guard makes that explicit rather than incidental (matches sonar.yaml).
+    # this guard makes that explicit rather than incidental.
     if: github.actor != 'dependabot[bot]'
 
     steps:
       - uses: actions/checkout@v7
 
-      # This is the showcase usage of the action - every input it accepts
-      # (see action.yml) is listed below, active or not. Anything this repo
-      # doesn't need is commented out with its default value shown, so this
-      # file also serves as a working reference for every option.
+      # Every input the action accepts (see its action.yml) is listed below,
+      # active or not. Anything this repo doesn't need is commented out with
+      # its default value shown, so this file doubles as a reference.
       - name: Autofill PR title, description, and labels using OpenAI
-        uses: devsetgo/ai-pr-assistant@26.10.31-001
+        uses: devsetgo/ai-pr-assistant@v26.12.06-003
         with:
           # ---- Required ----
           github_token: ${{ secrets.GITHUB_TOKEN }}    # token used for all GitHub API calls (read PR/files, write description/title/labels)
           openai_api_key: ${{ secrets.OPENAI_API_KEY }} # OpenAI (or Azure OpenAI) API key
           # provider: 'openai'                  # 'openai' (default) or 'anthropic'; anthropic needs anthropic_api_key + optionally anthropic_model
           # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          # anthropic_model: 'claude-haiku-4-5-20251001'
+          # anthropic_model: 'claude-haiku-5-5'
 
           # ---- Core behavior ----
           # pull_request_id: ''                # which PR to act on; auto-extracted from the event payload, only needed for manual/workflow_dispatch-style runs
           allowed_users: devsetgo               # only run for PRs authored by this account; empty would mean "run for everyone"
           overwrite_description: smart          # always | never | smart: keep a good description, extend it for missed pushes, replace it only if generic or thin
           description_style: rich               # rich (default: emoji headings, callouts) | plain
-          openai_model: 'gpt-5-mini'          # default model; any chat-completions-compatible model works (gpt-4o-mini, gpt-4.1, etc.)
-          temperature: '0.6'                  # creativity for classic (non-reasoning) models; ignored for reasoning models like our default gpt-5-mini
+          openai_model: 'gpt-6.1-terra'       # default model; any chat-completions-compatible model works (gpt-6-luna, gpt-6.2-sol, etc.)
+          temperature: '0.6'                  # creativity for classic (non-reasoning) models; ignored for reasoning models like our default gpt-6.1-terra
           max_tokens: '6000'                  # output token budget; reasoning models spend part of this on hidden reasoning before any visible output
           max_diff_tokens: '6000'             # how much of the PR diff (by real token count) gets sent to the model
           exclude_patterns: '*.lock,package-lock.json,yarn.lock,pnpm-lock.yaml,*.min.js,*.svg,*.png,*.jpg,*.jpeg,*.gif,*.ico,dist/*,build/*'  # default noise filter for the diff
 
           # ---- Prompt customization ----
-          # sample_prompt/sample_response only apply in classic mode (see docs/CONFIGURATION.md);
+          # sample_prompt/sample_response only apply in classic mode (see the action's docs/CONFIGURATION.md);
           # unused here since generate_title/enable_labels/detect_breaking_changes below
           # switch this repo into structured mode.
           # sample_prompt: ''
